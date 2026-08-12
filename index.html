@@ -1,0 +1,757 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Who Am I?</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: Arial, sans-serif;
+    color: white;
+    background: linear-gradient(135deg, #080812, #24134a);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+}
+
+.game {
+    width: min(700px, 100%);
+    background: #101020;
+    border: 1px solid #444477;
+    border-radius: 25px;
+    padding: 35px;
+    text-align: center;
+}
+
+h1 {
+    font-size: 50px;
+    margin-top: 0;
+}
+
+.subtitle {
+    color: #aaa;
+}
+
+button {
+    border: 0;
+    border-radius: 12px;
+    padding: 16px 35px;
+    margin-top: 20px;
+    background: linear-gradient(90deg, #4d5cff, #a23cff);
+    color: white;
+    font-size: 18px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+button:active {
+    transform: scale(.96);
+}
+
+.hidden {
+    display: none !important;
+}
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    margin: 20px 0;
+}
+
+.stat {
+    background: #19192d;
+    padding: 12px;
+    border-radius: 10px;
+}
+
+.category {
+    color: #b993ff;
+    margin: 15px;
+    font-weight: bold;
+}
+
+.clue {
+    background: #19192d;
+    border-radius: 12px;
+    padding: 15px;
+    margin: 10px 0;
+    text-align: left;
+}
+
+input {
+    width: 100%;
+    padding: 15px;
+    margin-top: 15px;
+    border-radius: 10px;
+    border: 1px solid #555577;
+    background: #080812;
+    color: white;
+    font-size: 17px;
+}
+
+#message {
+    min-height: 30px;
+    margin-top: 15px;
+    font-weight: bold;
+}
+
+@media(max-width:600px) {
+
+    h1 {
+        font-size: 38px;
+    }
+
+    .stats {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .game {
+        padding: 25px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="game">
+
+    <!-- START SCREEN -->
+
+    <div id="startScreen">
+
+        <h1>🕵️ WHO AM I?</h1>
+
+        <p class="subtitle">
+            Guess the famous person from the clues!
+        </p>
+
+        <p>
+            You have 3 lives ❤️
+        </p>
+
+        <p>
+            Guess earlier to earn more points!
+        </p>
+
+        <button id="startButton">
+            START GAME
+        </button>
+
+    </div>
+
+
+    <!-- GAME SCREEN -->
+
+    <div id="gameScreen" class="hidden">
+
+        <h1>🕵️ WHO AM I?</h1>
+
+        <div class="stats">
+
+            <div class="stat">
+                🏆<br>
+                <span id="score">0</span>
+            </div>
+
+            <div class="stat">
+                🔥<br>
+                <span id="streak">0</span>
+            </div>
+
+            <div class="stat">
+                ❤️<br>
+                <span id="lives">3</span>
+            </div>
+
+            <div class="stat">
+                🎯<br>
+                <span id="round">1</span>/10
+            </div>
+
+        </div>
+
+        <div
+            id="category"
+            class="category">
+        </div>
+
+        <div id="clues"></div>
+
+        <input
+            id="answer"
+            placeholder="Who am I?"
+            autocomplete="off">
+
+        <button id="guessButton">
+            GUESS
+        </button>
+
+        <div id="message"></div>
+
+        <button
+            id="nextButton"
+            class="hidden">
+            NEXT →
+        </button>
+
+    </div>
+
+
+    <!-- GAME OVER -->
+
+    <div
+        id="gameOver"
+        class="hidden">
+
+        <h1>GAME OVER</h1>
+
+        <p>Final Score</p>
+
+        <h2 id="finalScore">0</h2>
+
+        <p>
+            Best Score:
+            <span id="bestScore">0</span>
+        </p>
+
+        <button id="restartButton">
+            PLAY AGAIN
+        </button>
+
+    </div>
+
+</div>
+
+
+<script>
+
+/* =========================
+   PEOPLE
+========================= */
+
+const people = [
+
+{
+    name: "Cristiano Ronaldo",
+    category: "Football",
+    clues: [
+        "I was born in Madeira.",
+        "I began my senior career at Sporting CP.",
+        "I became a Manchester United star.",
+        "I have won multiple Champions League titles.",
+        "I am one of football's greatest goalscorers."
+    ]
+},
+
+{
+    name: "Lionel Messi",
+    category: "Football",
+    clues: [
+        "I was born in Rosario, Argentina.",
+        "I moved to Spain as a young player.",
+        "I became a Barcelona legend.",
+        "I won the 2022 World Cup.",
+        "I have won multiple Ballon d'Or awards."
+    ]
+},
+
+{
+    name: "Virat Kohli",
+    category: "Cricket",
+    clues: [
+        "I was born in Delhi.",
+        "I captained India at youth level.",
+        "I helped India win the 2008 U19 World Cup.",
+        "I became one of cricket's greatest run scorers.",
+        "I am known for my aggressive batting."
+    ]
+},
+
+{
+    name: "MS Dhoni",
+    category: "Cricket",
+    clues: [
+        "I was born in Ranchi.",
+        "I am a wicketkeeper-batter.",
+        "I became India's captain.",
+        "I won the 2007 T20 World Cup.",
+        "I led India to the 2011 ODI World Cup."
+    ]
+},
+
+{
+    name: "Michael Jordan",
+    category: "Basketball",
+    clues: [
+        "I played basketball.",
+        "I became a Chicago Bulls legend.",
+        "I won six NBA championships.",
+        "I wore number 23.",
+        "I became famous for Air Jordan."
+    ]
+},
+
+{
+    name: "Taylor Swift",
+    category: "Music",
+    clues: [
+        "I was born in Pennsylvania.",
+        "I started in country music.",
+        "I became a global pop star.",
+        "I write many of my own songs.",
+        "My albums include 1989 and Midnights."
+    ]
+},
+
+{
+    name: "Albert Einstein",
+    category: "Science",
+    clues: [
+        "I was born in Europe.",
+        "I worked as a patent clerk.",
+        "I developed the theory of relativity.",
+        "I won a Nobel Prize.",
+        "I am associated with the word genius."
+    ]
+},
+
+{
+    name: "Steve Jobs",
+    category: "Technology",
+    clues: [
+        "I co-founded a technology company.",
+        "I helped create the Macintosh.",
+        "I returned to my company after leaving it.",
+        "I helped launch the iPhone.",
+        "I was famous for product presentations."
+    ]
+},
+
+{
+    name: "Dwayne Johnson",
+    category: "Movies",
+    clues: [
+        "I became famous as a wrestler.",
+        "My wrestling nickname was The Rock.",
+        "I later became a Hollywood actor.",
+        "I starred in Jumanji.",
+        "I am known for my muscular appearance."
+    ]
+},
+
+{
+    name: "Usain Bolt",
+    category: "Sports",
+    clues: [
+        "I am Jamaican.",
+        "I compete in sprinting.",
+        "I specialize in the 100m and 200m.",
+        "I have won Olympic gold medals.",
+        "I became known as the fastest man in the world."
+    ]
+}
+
+];
+
+
+/* =========================
+   VARIABLES
+========================= */
+
+let currentPerson;
+
+let round = 0;
+
+let score = 0;
+
+let streak = 0;
+
+let lives = 3;
+
+let clueNumber = 0;
+
+let answered = false;
+
+
+/* =========================
+   ELEMENTS
+========================= */
+
+const startScreen =
+document.getElementById("startScreen");
+
+const gameScreen =
+document.getElementById("gameScreen");
+
+const gameOver =
+document.getElementById("gameOver");
+
+const startButton =
+document.getElementById("startButton");
+
+const guessButton =
+document.getElementById("guessButton");
+
+const nextButton =
+document.getElementById("nextButton");
+
+const restartButton =
+document.getElementById("restartButton");
+
+const answer =
+document.getElementById("answer");
+
+
+/* =========================
+   START BUTTON
+========================= */
+
+startButton.addEventListener(
+    "click",
+    startGame
+);
+
+
+/* =========================
+   RESTART
+========================= */
+
+restartButton.addEventListener(
+    "click",
+    startGame
+);
+
+
+/* =========================
+   START GAME
+========================= */
+
+function startGame() {
+
+    score = 0;
+
+    streak = 0;
+
+    lives = 3;
+
+    round = 0;
+
+    startScreen.classList.add(
+        "hidden"
+    );
+
+    gameOver.classList.add(
+        "hidden"
+    );
+
+    gameScreen.classList.remove(
+        "hidden"
+    );
+
+    updateStats();
+
+    nextRound();
+
+}
+
+
+/* =========================
+   NEXT ROUND
+========================= */
+
+function nextRound() {
+
+    if (round >= 10) {
+
+        endGame();
+
+        return;
+
+    }
+
+    round++;
+
+    clueNumber = 0;
+
+    answered = false;
+
+    answer.disabled = false;
+
+    answer.value = "";
+
+    nextButton.classList.add(
+        "hidden"
+    );
+
+    document.getElementById(
+        "message"
+    ).textContent = "";
+
+    const index =
+        Math.floor(
+            Math.random() *
+            people.length
+        );
+
+    currentPerson =
+        people[index];
+
+    document.getElementById(
+        "category"
+    ).textContent =
+        currentPerson.category;
+
+    document.getElementById(
+        "clues"
+    ).innerHTML = "";
+
+    showClue();
+
+    updateStats();
+
+}
+
+
+/* =========================
+   SHOW CLUE
+========================= */
+
+function showClue() {
+
+    if (
+        clueNumber >=
+        currentPerson.clues.length
+    ) {
+        return;
+    }
+
+    const div =
+        document.createElement(
+            "div"
+        );
+
+    div.className = "clue";
+
+    div.textContent =
+        "🧩 Clue " +
+        (clueNumber + 1) +
+        ": " +
+        currentPerson.clues[
+            clueNumber
+        ];
+
+    document.getElementById(
+        "clues"
+    ).appendChild(div);
+
+    clueNumber++;
+
+}
+
+
+/* =========================
+   GUESS
+========================= */
+
+guessButton.addEventListener(
+    "click",
+    submitAnswer
+);
+
+
+function submitAnswer() {
+
+    if (answered) {
+        return;
+    }
+
+    const guess =
+        answer.value
+        .trim()
+        .toLowerCase();
+
+    if (!guess) {
+
+        document.getElementById(
+            "message"
+        ).textContent =
+            "Type a guess first!";
+
+        return;
+
+    }
+
+    const correct =
+        currentPerson.name
+        .toLowerCase();
+
+    if (
+        guess === correct ||
+        correct.includes(guess)
+    {
+
+        answered = true;
+
+        const points =
+            clueNumber === 1 ? 500 :
+            clueNumber === 2 ? 400 :
+            clueNumber === 3 ? 300 :
+            clueNumber === 4 ? 200 :
+            100;
+
+        score += points;
+
+        streak++;
+
+        document.getElementById(
+            "message"
+        ).textContent =
+            "🔥 CORRECT! +" +
+            points +
+            " points";
+
+        answer.disabled = true;
+
+        nextButton.classList.remove(
+            "hidden"
+        );
+
+    } else {
+
+        lives--;
+
+        streak = 0;
+
+        document.getElementById(
+            "message"
+        ).textContent =
+            "❌ Wrong! Try again.";
+
+        if (lives <= 0) {
+
+            endGame();
+
+            return;
+
+        }
+
+        updateStats();
+
+    }
+
+}
+
+
+/* =========================
+   NEXT BUTTON
+========================= */
+
+nextButton.addEventListener(
+    "click",
+    nextRound
+);
+
+
+/* =========================
+   ENTER KEY
+========================= */
+
+answer.addEventListener(
+    "keydown",
+    function(event) {
+
+        if (
+            event.key === "Enter"
+        ) {
+
+            submitAnswer();
+
+        }
+
+    }
+);
+
+
+/* =========================
+   STATS
+========================= */
+
+function updateStats() {
+
+    document.getElementById(
+        "score"
+    ).textContent = score;
+
+    document.getElementById(
+        "streak"
+    ).textContent = streak;
+
+    document.getElementById(
+        "lives"
+    ).textContent = lives;
+
+    document.getElementById(
+        "round"
+    ).textContent = round;
+
+}
+
+
+/* =========================
+   GAME OVER
+========================= */
+
+function endGame() {
+
+    gameScreen.classList.add(
+        "hidden"
+    );
+
+    gameOver.classList.remove(
+        "hidden"
+    );
+
+    const best =
+        Number(
+            localStorage.getItem(
+                "whoAmIBest"
+            )
+        ) || 0;
+
+    if (score > best) {
+
+        localStorage.setItem(
+            "whoAmIBest",
+            score
+        );
+
+    }
+
+    document.getElementById(
+        "finalScore"
+    ).textContent = score;
+
+    document.getElementById(
+        "bestScore"
+    ).textContent =
+        Math.max(score, best);
+
+}
+
+</script>
+
+</body>
+</html>
+```
